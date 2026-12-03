@@ -1,81 +1,11 @@
 {
-  "brand": "River Rail Assistant",
   "networks": [
     {
-      "name": "river_rail",
-      "front_man": "river_rail_assistant",
-      "hocon": "./river_rail.network.json",
-      "description": "Find today's River Rail trains, including step-free and budget options, fill your basket and buy demo tickets.",
-      "tags": [
-        "agentified-website",
-        "accessibility",
-        "easy-pass"
-      ],
-      "sample_queries": [
-        "Which trains from Berlin have step-free boarding, and what do they cost?",
-        "Add two tickets for the cheapest train to Prague to my basket.",
-        "Buy the tickets in my basket. My name is Maria Weber.",
-        "Can I get a senior discount or reserve a wheelchair space?"
-      ]
+      "name": "river_rail"
     }
   ],
-  "llm_router": {
-    "base_url": "https://api.groq.com/openai/v1",
-    "mock": false,
-    "byok_router": "https://api.groq.com/openai/v1"
-  },
-  "allowed_peers": [],
-  "peer_policy": {
-    "mode": "closed",
-    "deny_origins": [],
-    "note": "Local agents and page-local actions only."
-  },
-  "agent_mcp": {
-    "protocol": "nsdeploy-agent-mcp/v1",
-    "network": "river_rail",
-    "front_man": "river_rail_assistant",
-    "available": false,
-    "reason": "This is a static bundle; a public MCP facade requires an application host."
-  },
-  "theme": {
-    "primary": "#0e4f6e"
-  },
-  "linking": {
-    "protocol": "nsdeploy-link/v1",
-    "exports": [
-      {
-        "network": "river_rail",
-        "front_man": "river_rail_assistant",
-        "aliases": [
-          "river_rail",
-          "river_rail_assistant"
-        ],
-        "url": "river_rail"
-      }
-    ],
-    "imports": [],
-    "link_updates": {
-      "mode": "browser-local"
-    }
-  },
-  "deployment": {
-    "mode": "static",
-    "self_contained_runtime": true,
-    "browser_mock": false,
-    "direct_byok": true,
-    "direct_mcp_requires_cors": true,
-    "public_mcp_facade": false
-  },
   "actions": {
     "version": 1,
-    "module": "./site-actions.js",
-    "bridge": "./bridge/action-bridge.html",
-    "agentTools": [
-      "get_rail_state",
-      "search_trains",
-      "add_to_basket",
-      "remove_from_basket",
-      "buy_tickets"
-    ]
+    "module": "./bridge-actions.js"
   }
 }

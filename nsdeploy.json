@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "river_rail",
+      "front_man": "river_rail_assistant",
+      "aliases": [
+        "river_rail",
+        "river_rail_assistant"
+      ],
+      "url": "river_rail"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
