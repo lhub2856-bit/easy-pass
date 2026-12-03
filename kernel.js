@@ -11,8 +11,8 @@
 import { deepMerge, isPlainObject } from "./hocon.js";
 import { normalizeModelName } from "./model.js";
 // Cross-compiled from neuro_san/kernel by nsxc (regenerated every build, drift-gated).
-import { find_front_man, classify_tool } from "./generated/graph.gen.mjs";
-import { validate_network } from "./generated/validation.gen.mjs";
+import { find_front_man, classify_tool } from "./graph.gen.mjs";
+import { validate_network } from "./validation.gen.mjs";
 
 // --- ChatMessage envelope (mirrors neuro_san/api/grpc/chat.proto) ------------
 

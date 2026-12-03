@@ -157,7 +157,7 @@ export class Engine {
 
   // Load the prebuilt LangChain.js AgentRunner bundle and use it as the loop.
   async enableLangChain() {
-    const mod = await import("./generated/agent-runner.bundle.js");
+    const mod = await import("./agent-runner.bundle.js");
     this.agentRunner = mod.runAgentLangChain || mod.default;
     return this.agentRunner;
   }
