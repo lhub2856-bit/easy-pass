@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>River Rail (demo)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #1d2733; }
+  header { background: #0b5c8a; color: white; padding: 16px 24px; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 4px 0 0; opacity: .85; }
+  main { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+  .card { background: white; border-radius: 10px; padding: 16px; margin-bottom: 12px;
+          display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px #0002; }
+  .card b { font-size: 18px; }
+  .price { font-size: 20px; font-weight: bold; color: #0b5c8a; }
+  button { background: #0b5c8a; color: white; border: 0; border-radius: 8px; padding: 10px 16px;
+           font-size: 15px; cursor: pointer; }
+  #basket { background: #fff8e1; border-radius: 10px; padding: 16px; }
+  .note { font-size: 13px; color: #667; text-align: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>River Rail</h1>
+  <p>Train tickets across Europe (demo website, not a real company)</p>
+</header>
+<main>
+  <h2>Today's trains</h2>
+  <div id="trains"></div>
+  <h2>Your basket</h2>
+  <div id="basket">Your basket is empty.</div>
+  <p class="note">Demo for the Open Agentic Web Challenge. All trains and prices are made up.</p>
+</main>
+<script>
+  const trains = [
+    { id: "RR101", from: "Berlin", to: "Munich",    time: "08:15", hours: 4.5, price: 49, steps: false },
+    { id: "RR205", from: "Berlin", to: "Hamburg",   time: "09:40", hours: 1.8, price: 25, steps: false },
+    { id: "RR318", from: "Paris",  to: "Amsterdam", time: "10:05", hours: 3.3, price: 59, steps: true  },
+    { id: "RR422", from: "Vienna", to: "Prague",    time: "13:30", hours: 4.0, price: 29, steps: true  },
+    { id: "RR530", from: "Munich", to: "Zurich",    time: "16:50", hours: 3.5, price: 45, steps: false }
+  ];
+  const basket = [];
+
+  function showTrains() {
+    document.getElementById("trains").innerHTML = trains.map(t => `
+      <div class="card">
+        <div><b>${t.from} → ${t.to}</b><br>
+          Leaves ${t.time} · ${t.hours} hours · ${t.steps ? "Has steps to board" : "Step-free boarding"}</div>
+        <div><span class="price">€${t.price}</span><br>
+          <button onclick="addToBasket('${t.id}')">Add</button></div>
+      </div>`).join("");
+  }
+
+  function addToBasket(id) {
+    basket.push(trains.find(t => t.id === id));
+    const total = basket.reduce((sum, t) => sum + t.price, 0);
+    document.getElementById("basket").innerHTML =
+      basket.map(t => `${t.from} → ${t.to} at ${t.time} (€${t.price})`).join("<br>") +
+      `<br><b>Total: €${total}</b>`;
+  }
+
+  showTrains();
+</script>
+</body>
+</html>
