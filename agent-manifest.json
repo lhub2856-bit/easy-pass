@@ -24,11 +24,13 @@
     "mock": false,
     "byok_router": "https://api.groq.com/openai/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://lhub2856-bit.github.io"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only."
+    "note": "River Rail asks Linden Pharmacy's assistant (in allowed_peers) only when the traveller needs something for the trip. Requests never include names, contact details or the Easy Pass."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

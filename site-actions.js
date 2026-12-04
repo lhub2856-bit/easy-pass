@@ -1,6 +1,7 @@
 // Registers River Rail's operations with the agent runtime.
 // agent-manifest.json loads this module through "actions.module". Only the names in
 // "actions.agentTools" become model tools, called website_<name>.
+import { EasyPassUI } from "./easy-pass-ui.js";
 import { App, MAX_TICKETS } from "./script.js";
 
 /**
@@ -13,7 +14,12 @@ class SiteActions {
    *
    * :param actions: The runtime registry facade with a register(definition) method.
    */
-  static registerActions(actions) {
+  static registerActions(registry) {
+    const actions_register = (definition) => registry.register(definition);
+    // Check the Easy Pass consent again before every agent action, so "Stop sharing" in
+    // any tab takes effect before the assistant reads or changes anything.
+    const checked = (definition) => ({ ...definition, execute: (args, context) => { EasyPassUI.sync(); return definition.execute(args, context); } });
+    const actions = { register: (definition) => actions_register(checked(definition)) };
     actions.register(SiteActions.readStateAction());
     actions.register(SiteActions.searchAction());
     actions.register(SiteActions.addAction());

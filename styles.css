@@ -219,3 +219,32 @@ body > dialog button { margin-right: 8px; }
 .ghost-dark:hover { background: #eef5f8; }
 .tiny a { color: var(--brand); font-weight: 600; }
 body.ep-contrast .pass-consent { background: #000; border-color: #fff; }
+
+/* Easy Pass receipt */
+.receipt { margin-top: 10px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.35); border-radius: 12px; padding: 8px 12px; max-width: 560px; }
+.receipt summary { cursor: pointer; font-weight: 700; }
+.receipt p, .receipt ul { margin: .4em 0; }
+.receipt-private { color: #ffd7a0; font-weight: 600; }
+
+/* Voice bar */
+.voice-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+.voice-btn { background: var(--accent); color: #1d1406; padding: .7em 1.2em; }
+.voice-btn:hover { background: #f0b154; }
+.voice-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.voice-note { color: var(--muted); font-size: .9rem; }
+
+/* Calm confirm */
+dialog.calm { max-width: min(560px, calc(100vw - 32px)); width: 100%; border: 0; border-radius: 22px; padding: 28px; font-size: 1.15rem; color: var(--ink); background: var(--card); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+dialog.calm::backdrop { background: rgba(10, 20, 30, .6); }
+dialog.calm h2 { font-size: 1.7rem; margin: 0 0 .4em; outline: none; }
+dialog.calm dl { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 8px 16px; margin: 1em 0; }
+dialog.calm dt { font-weight: 700; }
+dialog.calm dd { margin: 0; overflow-wrap: anywhere; }
+.calm-warning { background: #fff1d6; color: #7a3d00; border-left: 6px solid #e8a33d; padding: 12px 14px; border-radius: 10px; font-weight: 600; }
+.calm-buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.calm-buttons button { flex: 1 1 200px; font-size: 1.15rem; padding: 1em; }
+.calm-no { background: transparent; color: var(--brand); border: 2px solid var(--brand); }
+dialog.calm details { margin-top: 14px; font-size: .85rem; color: var(--muted); }
+dialog.calm pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+body.ep-contrast dialog.calm { background: #000; color: #fff; border: 3px solid #fff; }
+body.ep-contrast .calm-warning { background: #000; color: #ffd400; border-color: #ffd400; }

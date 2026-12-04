@@ -27,7 +27,7 @@ label.check { display:flex; gap:12px; align-items:flex-start; padding:12px 14px;
 label.check input { width:22px; height:22px; margin-top:2px; accent-color:var(--brand); flex:none; }
 label.check small { display:block; color:var(--muted); }
 .field { display:grid; gap:6px; margin-top:10px; }
-.field input, .field textarea { font:inherit; font-size:16px; padding:10px 12px; border:1px solid #c9c1b2; border-radius:10px; background:#fffdf9; }
+.field input, .field textarea, .field select { font:inherit; font-size:16px; padding:10px 12px; border:1px solid #c9c1b2; border-radius:10px; background:#fffdf9; }
 .private { background:#fff7ea; border:1px dashed #e0b56a; border-radius:12px; padding:14px; }
 .private p { margin:.2em 0 0; color:#7a5313; font-size:.92rem; }
 button { font:inherit; font-weight:600; border:0; border-radius:999px; padding:.85em 1.4em; cursor:pointer; background:var(--brand); color:#fff; }
@@ -52,6 +52,9 @@ body.ep-contrast { --bg:#000; --ink:#fff; --card:#000; --line:#fff; --muted:#fff
 body.ep-contrast .field input, body.ep-contrast .field textarea { background:#000; color:#fff; border-color:#fff; }
 body.ep-contrast .private { background:#000; border-color:#ffd400; } body.ep-contrast .private p { color:#ffd400; }
 body.ep-contrast button.ghost { color:#ffd400; border-color:#ffd400; }
+.sites { margin-top:16px; } .sites ul { list-style:none; padding:0; margin:.6em 0; display:grid; gap:8px; }
+.sites li { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+.sites li button { padding:.5em 1em; } .hint { color:var(--muted); font-size:.9rem; margin:0; }
 footer { color:var(--muted); font-size:.85rem; padding:0 20px 32px; }
 @media (max-width:780px) { .grid { grid-template-columns:minmax(0,1fr); } .side { position:static; } }
 </style>
@@ -80,6 +83,10 @@ footer { color:var(--muted); font-size:.85rem; padding:0 20px 32px; }
       <label class="check"><input type="checkbox" id="ep-stepfree"><span><b>I need step-free access</b><small>No stairs or steps to get on.</small></span></label>
       <div class="field"><label for="ep-budget">Most I want to spend on one ticket (€, optional)</label><input id="ep-budget" type="number" inputmode="numeric" min="0" max="1000" placeholder="e.g. 50"></div>
     </fieldset>
+    <fieldset>
+      <legend>Language</legend>
+      <div class="field"><label for="ep-language">The assistant answers you in</label><select id="ep-language"></select></div>
+    </fieldset>
     <fieldset class="private">
       <legend>Private note (never shared)</legend>
       <div class="field"><label for="ep-private">Only for you, for example a health detail</label><textarea id="ep-private" rows="2" maxlength="200" placeholder="e.g. I use a walking frame"></textarea></div>
@@ -101,21 +108,28 @@ footer { color:var(--muted); font-size:.85rem; padding:0 20px 32px; }
       <p class="note">This page changes as you choose, so you can see how websites will look for you.</p>
     </div>
     <div class="use"><a href="index.html">Use my pass on River Rail →</a></div>
+    <div class="use"><a href="https://lhub2856-bit.github.io/linden-pharmacy/">Use my pass on Linden Pharmacy →</a></div>
+    <section class="card sites" aria-labelledby="sites-h">
+      <h2 id="sites-h" style="font-size:1.2rem">Websites that can read your pass</h2>
+      <ul id="sites-list"></ul>
+      <p class="hint">Stop sharing here, and the website changes back at once, even in another open tab.</p>
+    </section>
   </aside>
 </main>
 <footer class="wrap">Easy Pass is a demo for the Open Agentic Web Challenge. Your pass is saved only in this browser (local storage). Delete it any time with "Delete my pass".</footer>
 
 <script type="module">
-import { EasyPassStore } from "./easy-pass-store.js";
+import { EasyPassStore, LANGUAGES } from "./easy-pass-store.js";
 
 const $ = (id) => document.getElementById(id);
-const DEMO = { name: "Ingrid", largeText: true, highContrast: true, simpleWords: true, stepFree: true, budgetEuros: 50 };
+const DEMO = { name: "Ingrid", largeText: true, highContrast: true, simpleWords: true, stepFree: true, budgetEuros: 50, language: "en" };
+$("ep-language").innerHTML = Object.entries(LANGUAGES).map(([code, label]) => `<option value="${code}">${label}</option>`).join("");
 
 function readForm() {
   const budget = $("ep-budget").value.trim();
   return EasyPassStore.clean({
     name: $("ep-name").value, largeText: $("ep-large").checked, highContrast: $("ep-contrast").checked,
-    simpleWords: $("ep-simple").checked, stepFree: $("ep-stepfree").checked, budgetEuros: budget === "" ? null : Number(budget),
+    simpleWords: $("ep-simple").checked, stepFree: $("ep-stepfree").checked, budgetEuros: budget === "" ? null : Number(budget), language: $("ep-language").value,
   });
 }
 
@@ -124,6 +138,7 @@ function fill(pass, privateNote) {
   $("ep-large").checked = !!pass?.largeText; $("ep-contrast").checked = !!pass?.highContrast;
   $("ep-simple").checked = !!pass?.simpleWords; $("ep-stepfree").checked = !!pass?.stepFree;
   $("ep-budget").value = typeof pass?.budgetEuros === "number" ? pass.budgetEuros : "";
+  $("ep-language").value = pass?.language || "en";
   $("ep-private").value = privateNote || "";
 }
 
@@ -149,8 +164,21 @@ $("maker").addEventListener("submit", (event) => {
 $("ep-demo").addEventListener("click", () => { fill(DEMO, ""); preview(); $("saved").textContent = "Demo filled. Press \"Save my Easy Pass\" to keep it."; });
 $("ep-delete").addEventListener("click", () => { EasyPassStore.remove(); fill(null, ""); preview(); $("saved").textContent = "Your Easy Pass is deleted from this browser."; });
 
+function renderSites() {
+  const list = Object.entries(EasyPassStore.consents());
+  $("sites-list").innerHTML = list.length
+    ? list.map(([id, r]) => `<li><span><b>${String(r.siteName).replace(/[<>&"]/g, "")}</b><br><small>Since ${new Date(r.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</small></span><button type="button" class="ghost" data-stop="${id.replace(/[^a-z0-9-]/g, "")}">Stop sharing</button></li>`).join("")
+    : "<li>No website can read your pass yet.</li>";
+}
+$("sites-list").addEventListener("click", (event) => {
+  const id = event.target?.dataset?.stop;
+  if (id) { EasyPassStore.revoke(id); renderSites(); }
+});
+EasyPassStore.subscribe(() => renderSites());
+
 fill(EasyPassStore.load(), EasyPassStore.loadPrivate());
 preview();
+renderSites();
 </script>
 </body>
 </html>

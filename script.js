@@ -2,7 +2,7 @@
 // App.page, so both follow one set of rules. All trains and prices are made up.
 
 import { TRAINS, MAX_TICKETS, euro } from "./timetable.js";
-import { EasyPassStore } from "./easy-pass-store.js";
+import { EasyPassUI } from "./easy-pass-ui.js";
 
 export { TRAINS, MAX_TICKETS, euro };
 
@@ -369,33 +369,6 @@ export class RiverRail {
 export class App {
   static page = new RiverRail();
 
-  /**
-   * Show what the Easy Pass would share and wait for the traveller's yes. With no saved
-   * pass in this browser, offer the demo pass instead.
-   */
-  static askConsent() {
-    const saved = EasyPassStore.load();
-    App.pendingPass = saved || { ...DEMO_PASS };
-    const box = document.querySelector("#pass-consent");
-    if (!box) return;
-    document.querySelector("#consent-who").textContent = saved
-      ? `This is ${saved.name ? `${saved.name}'s` : "your"} Easy Pass, saved in this browser. River Rail will see only:`
-      : "You have no Easy Pass in this browser yet, so we will use the demo pass (Ingrid, 78). River Rail will see only:";
-    const items = EasyPassStore.describe(App.pendingPass);
-    document.querySelector("#consent-list").innerHTML = (items.length ? items : ["No needs chosen"]).map((t) => `<li>${esc(t)}</li>`).join("");
-    box.hidden = false;
-    document.querySelector("#pass-load").hidden = true;
-    document.querySelector("#consent-yes")?.focus();
-  }
-
-  static closeConsent() {
-    App.pendingPass = null;
-    const box = document.querySelector("#pass-consent");
-    if (box) box.hidden = true;
-    const load = document.querySelector("#pass-load");
-    if (load) load.hidden = false;
-  }
-
   static start() {
     if (typeof document === "undefined") return;
     App.page.render();
@@ -407,19 +380,28 @@ export class App {
       const id = event.target?.dataset?.remove;
       if (id) App.page.removeFromBasket(id);
     });
-    document.querySelector("#pass-load")?.addEventListener("click", () => App.askConsent());
-    document.querySelector("#consent-yes")?.addEventListener("click", () => {
-      const pass = App.pendingPass;
-      App.closeConsent();
-      if (pass) App.page.setEasyPass(pass);
-    });
-    document.querySelector("#consent-no")?.addEventListener("click", () => App.closeConsent());
-    document.querySelector("#pass-off")?.addEventListener("click", () => App.page.clearEasyPass());
-    document.querySelector("#buy-form")?.addEventListener("submit", (event) => {
+    EasyPassUI.start({ siteId: "river-rail", siteName: "River Rail", page: App.page, demoPass: DEMO_PASS });
+    document.querySelector("#buy-form")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const input = document.querySelector("#buyer-name");
-      const result = App.page.buyTickets({ name: input.value, expectedVersion: App.page.version });
       const error = document.querySelector("#buy-error");
+      const details = { name: input.value, expectedVersion: App.page.version };
+      const check = App.page.checkPurchase(details);
+      if (!check.ok) {
+        if (error) error.textContent = check.reason;
+        return;
+      }
+      const simple = App.page.easyPass?.simpleWords;
+      const yes = await EasyPassUI.calmConfirm({
+        title: simple ? "Buy these tickets now?" : "Buy these tickets?",
+        sentence: simple ? "Please check. Press Yes only if this is right. This is a demo. You pay nothing." : "We will book the tickets below. This is a demo, so nothing is charged.",
+        lines: { "Tickets": check.items.map((item) => `${item.quantity} × ${item.from} → ${item.to} at ${item.departs}`).join("; "), "Total": check.total, "Traveller": check.name },
+        warning: EasyPassUI.moneyWarning(App.page.basketSummary().totalEuros),
+        confirm: "Yes, buy the tickets",
+        decline: "No, go back",
+      });
+      if (!yes) return;
+      const result = App.page.buyTickets(details);
       if (error) error.textContent = result.ok ? "" : result.reason;
     });
   }
