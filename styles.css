@@ -45,7 +45,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .ghost:hover { background: #e9fff3; color: #10291f; }
 
 /* Layout */
-.layout { display: grid; grid-template-columns: 1fr 340px; gap: 28px; margin-top: -28px; }
+.layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,340px); gap: 28px; margin-top: -28px; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; }
 .section-head h2 { margin: 40px 0 16px; font-size: 1.7rem; }
 .muted { color: var(--muted); font-size: .9rem; }
@@ -81,7 +81,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .total { display: flex; justify-content: space-between; border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 12px; font-size: 1.1rem; }
 #buy-form { display: grid; gap: 8px; margin-top: 18px; }
 #buy-form label { font-weight: 600; font-size: .9rem; }
-#buy-form input { padding: .75em 1em; border: 1px solid #cfc7b8; border-radius: 12px; font: inherit; background: #fffdf9; }
+#buy-form input { min-width: 0; width: 100%; padding: .75em 1em; border: 1px solid #cfc7b8; border-radius: 12px; font: inherit; background: #fffdf9; }
 #buy-error { color: #b3261e; margin: 0; min-height: 1em; font-size: .9rem; }
 #receipt { color: var(--ok); font-weight: 600; margin: 0; }
 
@@ -95,7 +95,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .foot { padding: 24px 0 40px; color: var(--muted); font-size: .85rem; text-align: center; }
 
 /* ---------- Easy Pass on ---------- */
-body.ep-large { --fs: 20px; }
+html.ep-large, body.ep-large { --fs: 21px; }
 body.ep-large .time { font-size: 2.3rem; }
 body.ep-large button { padding: .9em 1.5em; }
 body.ep-contrast { --bg: #ffffff; --ink: #000000; --muted: #1a1a1a; --line: #000000; --card: #ffffff; --brand: #003a8c; --brand-2: #002a66; }

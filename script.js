@@ -317,6 +317,7 @@ export class RiverRail {
     if (body && body.classList) {
       body.classList.toggle("ep-on", Boolean(pass));
       body.classList.toggle("ep-large", Boolean(pass && pass.largeText));
+      document.documentElement.classList.toggle("ep-large", Boolean(pass && pass.largeText));
       body.classList.toggle("ep-contrast", Boolean(pass && pass.highContrast));
     }
     const list = document.querySelector("#trains");
