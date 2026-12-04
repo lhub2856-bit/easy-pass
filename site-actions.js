@@ -40,8 +40,8 @@ class SiteActions {
         type: "object",
         additionalProperties: false,
         properties: {
-          from: { type: "string", maxLength: 40, description: "Origin city, such as Berlin." },
-          to: { type: "string", maxLength: 40, description: "Destination city, such as Munich." },
+          from: { type: "string", maxLength: 40, description: "Origin city: Berlin, Munich, Hamburg, Paris, Amsterdam, Vienna, Prague or Zurich." },
+          to: { type: "string", maxLength: 40, description: "Destination city: Berlin, Munich, Hamburg, Paris, Amsterdam, Vienna, Prague or Zurich." },
           stepFreeOnly: { type: "boolean", description: "True when the visitor needs step-free boarding." },
           maxPriceEuros: { type: "integer", minimum: 0, maximum: 1000, description: "Highest price per ticket in euros that the visitor accepts." },
         },
