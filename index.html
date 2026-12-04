@@ -29,7 +29,17 @@
       <h2>Make this website fit you</h2>
       <p>Bring your Easy Pass and the page changes for you: bigger text, clearer colours, simple words and only the trains that suit you.</p>
       <button id="pass-load" type="button" class="pass-btn">Load my Easy Pass</button>
-      <p class="tiny">Demo pass: Ingrid, 78, from Berlin.</p>
+      <div id="pass-consent" class="pass-consent" role="dialog" aria-labelledby="consent-title" hidden>
+        <p id="consent-title" class="consent-title">Let River Rail read your Easy Pass?</p>
+        <p id="consent-who" class="consent-who"></p>
+        <ul id="consent-list" class="consent-list"></ul>
+        <p class="consent-private">Your private note is never shared.</p>
+        <div class="consent-btns">
+          <button id="consent-yes" type="button" class="pass-btn">Yes, share</button>
+          <button id="consent-no" type="button" class="ghost-dark">No, thanks</button>
+        </div>
+      </div>
+      <p class="tiny"><a href="my-pass.html">Make or change my Easy Pass</a></p>
     </aside>
   </div>
 </header>

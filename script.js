@@ -2,6 +2,7 @@
 // App.page, so both follow one set of rules. All trains and prices are made up.
 
 import { TRAINS, MAX_TICKETS, euro } from "./timetable.js";
+import { EasyPassStore } from "./easy-pass-store.js";
 
 export { TRAINS, MAX_TICKETS, euro };
 
@@ -335,7 +336,7 @@ export class RiverRail {
           typeof pass.budgetEuros === "number" && `Budget ${euro(pass.budgetEuros)}`,
         ].filter(Boolean);
         const title = document.querySelector("#pass-title");
-        if (title) title.textContent = `Easy Pass on for ${pass.name}. This page now fits you.`;
+        if (title) title.textContent = `Easy Pass on${pass.name ? ` for ${pass.name}` : ""}. This page now fits you.`;
         const list2 = document.querySelector("#pass-chips");
         if (list2) list2.innerHTML = chips.map((chip) => `<li>${esc(chip)}</li>`).join("");
       }
@@ -367,6 +368,33 @@ export class RiverRail {
 export class App {
   static page = new RiverRail();
 
+  /**
+   * Show what the Easy Pass would share and wait for the traveller's yes. With no saved
+   * pass in this browser, offer the demo pass instead.
+   */
+  static askConsent() {
+    const saved = EasyPassStore.load();
+    App.pendingPass = saved || { ...DEMO_PASS };
+    const box = document.querySelector("#pass-consent");
+    if (!box) return;
+    document.querySelector("#consent-who").textContent = saved
+      ? `This is ${saved.name ? `${saved.name}'s` : "your"} Easy Pass, saved in this browser. River Rail will see only:`
+      : "You have no Easy Pass in this browser yet, so we will use the demo pass (Ingrid, 78). River Rail will see only:";
+    const items = EasyPassStore.describe(App.pendingPass);
+    document.querySelector("#consent-list").innerHTML = (items.length ? items : ["No needs chosen"]).map((t) => `<li>${esc(t)}</li>`).join("");
+    box.hidden = false;
+    document.querySelector("#pass-load").hidden = true;
+    document.querySelector("#consent-yes")?.focus();
+  }
+
+  static closeConsent() {
+    App.pendingPass = null;
+    const box = document.querySelector("#pass-consent");
+    if (box) box.hidden = true;
+    const load = document.querySelector("#pass-load");
+    if (load) load.hidden = false;
+  }
+
   static start() {
     if (typeof document === "undefined") return;
     App.page.render();
@@ -378,7 +406,13 @@ export class App {
       const id = event.target?.dataset?.remove;
       if (id) App.page.removeFromBasket(id);
     });
-    document.querySelector("#pass-load")?.addEventListener("click", () => App.page.setEasyPass(DEMO_PASS));
+    document.querySelector("#pass-load")?.addEventListener("click", () => App.askConsent());
+    document.querySelector("#consent-yes")?.addEventListener("click", () => {
+      const pass = App.pendingPass;
+      App.closeConsent();
+      if (pass) App.page.setEasyPass(pass);
+    });
+    document.querySelector("#consent-no")?.addEventListener("click", () => App.closeConsent());
     document.querySelector("#pass-off")?.addEventListener("click", () => App.page.clearEasyPass());
     document.querySelector("#buy-form")?.addEventListener("submit", (event) => {
       event.preventDefault();

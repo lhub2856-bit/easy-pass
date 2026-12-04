@@ -62,6 +62,33 @@ export class LlmClient {
     this.apiKey = this.publisherFunded ? "" : apiKey || "";
   }
 
+  // Free provider tiers (Groq's, for one) limit tokens per minute and answer HTTP 429
+  // with "try again in Ns". Wait that long and send the same request again, up to a
+  // total of about 75 seconds, so one busy minute does not end the visitor's turn.
+  static async fetchWithRateLimitWait(url, init, signal, maxWaitMs = 75000) {
+    let waited = 0;
+    for (;;) {
+      const resp = await fetch(url, init);
+      if (resp.status !== 429 || waited >= maxWaitMs) return resp;
+      const text = await resp.clone().text().catch(() => "");
+      const header = Number(resp.headers.get("Retry-After"));
+      const match = /try again in\s+(?:(\d+)m)?\s*([\d.]+)\s*(ms|s)/i.exec(text);
+      let waitMs = Number.isFinite(header) && header > 0 ? header * 1000 : 0;
+      if (match) {
+        const amount = Number(match[2]) * (match[3].toLowerCase() === "ms" ? 1 : 1000);
+        waitMs = Number(match[1] || 0) * 60000 + amount;
+      }
+      waitMs = Math.min(Math.max(waitMs || 10000, 1000) + 500, maxWaitMs - waited);
+      if (waitMs <= 0) return resp;
+      console.info(`[River Rail] AI provider is busy (free-tier limit). Waiting ${Math.round(waitMs / 1000)}s, then trying again.`);
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, waitMs);
+        signal?.addEventListener?.("abort", () => { clearTimeout(timer); reject(signal.reason || new DOMException("Aborted", "AbortError")); }, { once: true });
+      });
+      waited += waitMs;
+    }
+  }
+
   // messages: [{role, content, tool_calls?, tool_call_id?, name?}]
   // tools: [{type:'function', function:{name, description, parameters}}]
   // onContentDelta: (text) => void  — streamed natural-language tokens
@@ -123,12 +150,12 @@ export class LlmClient {
       if (hostOf(this.baseUrl) === "api.anthropic.com") {
         headers["anthropic-dangerous-direct-browser-access"] = "true";
       }
-      const resp = await fetch(`${this.baseUrl}/chat/completions`, {
+      const resp = await LlmClient.fetchWithRateLimitWait(`${this.baseUrl}/chat/completions`, {
         method: "POST",
         headers,
         body: JSON.stringify(body),
         signal,
-      });
+      }, signal);
       if (!resp.ok) {
         const txt = await resp.text().catch(() => "");
         // A publisher-funded router's plain-text refusal (its free allowance is used

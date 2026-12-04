@@ -206,3 +206,16 @@ body > dialog button { margin-right: 8px; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+
+/* Easy Pass consent */
+.pass-consent { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fffaf1; }
+.consent-title { font-family: Fraunces, serif; font-weight: 700; font-size: 1.15rem; color: var(--ink) !important; margin: 0 0 .3em !important; }
+.consent-who { margin: 0 0 .4em !important; }
+.consent-list { margin: 0 0 .4em; padding-left: 1.2em; color: var(--ok); font-weight: 600; }
+.consent-private { font-size: .85rem; color: var(--warn) !important; }
+.consent-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.consent-btns .pass-btn { width: auto; flex: 1; }
+.ghost-dark { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
+.ghost-dark:hover { background: #eef5f8; }
+.tiny a { color: var(--brand); font-weight: 600; }
+body.ep-contrast .pass-consent { background: #000; border-color: #fff; }
