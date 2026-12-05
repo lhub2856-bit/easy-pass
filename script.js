@@ -106,7 +106,7 @@ export class RiverRail {
     const pass = this.easyPass;
     if (!pass) return { fits: true, reason: "" };
     if (pass.stepFree && !train.stepFree) return { fits: false, reason: "Has steps to get on" };
-    if (typeof pass.budgetEuros === "number" && train.price > pass.budgetEuros) return { fits: false, reason: `Costs more than your ${euro(pass.budgetEuros)} budget` };
+    if (typeof pass.budgetEuros === "number" && train.price > pass.budgetEuros) return { fits: false, reason: `Costs more than your budget of ${euro(pass.budgetEuros)}` };
     return { fits: true, reason: "" };
   }
 
@@ -360,6 +360,8 @@ export class RiverRail {
         ? `Booked! Code ${this.lastPurchase.code} for ${this.lastPurchase.name}: ${this.lastPurchase.tickets.join(", ")}. Total ${this.lastPurchase.total} (demo, nothing charged).`
         : "";
     }
+    EasyPassUI.invoiceTools(this.lastPurchase && { site: "River Rail", code: this.lastPurchase.code, name: this.lastPurchase.name,
+      lines: this.lastPurchase.tickets, total: this.lastPurchase.total });
   }
 }
 

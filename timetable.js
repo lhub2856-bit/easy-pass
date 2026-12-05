@@ -3,6 +3,8 @@
 /**
  * The timetable. Prices are in euros per ticket.
  */
+import { EasyPassStore } from "./easy-pass-store.js";
+
 export const TRAINS = [
   { id: "RR101", from: "Berlin", to: "Munich", time: "08:15", hours: 4.5, price: 49, stepFree: true },
   { id: "RR205", from: "Berlin", to: "Hamburg", time: "09:40", hours: 1.8, price: 25, stepFree: true },
@@ -23,5 +25,6 @@ export const MAX_TICKETS = 6;
  * :return: Text such as "€49".
  */
 export function euro(euros) {
-  return `€${euros}`;
+  // Shows the visitor's own currency too when their Easy Pass asks for it.
+  return EasyPassStore.money(euros);
 }

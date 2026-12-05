@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>River Rail · Trains across Europe (demo)</title>
-<meta name="description" content="River Rail is a demo agentic website for the Open Agentic Web Challenge. It adapts to each traveller's Easy Pass.">
+<title>Linden Pharmacy · Berlin (demo)</title>
+<meta name="description" content="Linden Pharmacy is a demo agentic website for the Open Agentic Web Challenge. It adapts to each customer's Easy Pass.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,22 +15,31 @@
 <body>
 <header class="top">
   <div class="wrap nav">
-    <div class="brand"><span class="logo" aria-hidden="true">◐</span> River Rail</div>
-    <span class="demo-badge">Demo website · not a real company</span>
+    <div class="brand"><span class="logo" aria-hidden="true">✚</span> Linden Pharmacy</div>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#trains-heading">Shop</a>
+      <a href="#assistant">Ask our assistant</a>
+      <span class="demo-badge">Demo website · not a real company</span>
+    </nav>
   </div>
   <div class="wrap hero">
     <div>
-      <p class="eyebrow">Trains across Europe</p>
-      <h1>Calm, simple train travel for everyone.</h1>
-      <p class="lead">Find today's trains, check step-free boarding and book in a few taps, or just ask our assistant.</p>
+      <p class="eyebrow">Your neighbourhood pharmacy · Berlin</p>
+      <h1>Everyday health, brought to your door.</h1>
+      <p class="lead">Eye drops, pill boxes, blood pressure monitors and more, with free home delivery in Berlin. Or just ask our assistant.</p>
+      <ul class="trust" aria-label="Why Linden Pharmacy">
+        <li><span aria-hidden="true">🚚</span> Free next-morning delivery</li>
+        <li><span aria-hidden="true">♿</span> Easy Pass ready</li>
+        <li><span aria-hidden="true">🗣️</span> Talk to our assistant</li>
+      </ul>
     </div>
     <aside id="pass-offer" class="pass-offer">
       <p class="pass-kicker">New · Easy Pass</p>
       <h2>Make this website fit you</h2>
-      <p>Bring your Easy Pass and the page changes for you: bigger text, clearer colours, simple words and only the trains that suit you.</p>
+      <p>Bring your Easy Pass and the page changes for you: bigger text, clearer colours, simple words and only the products that suit you.</p>
       <button id="pass-load" type="button" class="pass-btn">Load my Easy Pass</button>
       <div id="pass-consent" class="pass-consent" role="dialog" aria-labelledby="consent-title" hidden>
-        <p id="consent-title" class="consent-title">Let River Rail read your Easy Pass?</p>
+        <p id="consent-title" class="consent-title">Let Linden Pharmacy read your Easy Pass?</p>
         <p id="consent-who" class="consent-who"></p>
         <ul id="consent-list" class="consent-list"></ul>
         <p class="consent-private">Your private note is never shared.</p>
@@ -39,7 +48,7 @@
           <button id="consent-no" type="button" class="ghost-dark">No, thanks</button>
         </div>
       </div>
-      <p class="tiny"><a href="my-pass.html">Make or change my Easy Pass</a></p>
+      <p class="tiny"><a href="https://lhub2856-bit.github.io/easy-pass/my-pass.html">Make or change my Easy Pass</a></p>
     </aside>
   </div>
 </header>
@@ -58,8 +67,11 @@
 <main class="wrap layout">
   <section aria-labelledby="trains-heading">
     <div class="section-head">
-      <h2 id="trains-heading">Today's trains</h2>
-      <span class="muted">5 departures</span>
+      <div>
+        <p class="eyebrow eyebrow-dark">Shop</p>
+        <h2 id="trains-heading">Our shelf</h2>
+      </div>
+      <span class="muted">7 products · free delivery in Berlin</span>
     </div>
     <div id="trains" class="trains"></div>
   </section>
@@ -69,9 +81,9 @@
       <h2 id="basket-heading">Your basket</h2>
       <div id="basket"><p class="empty">Your basket is empty.</p></div>
       <form id="buy-form">
-        <label for="buyer-name">Traveller name</label>
+        <label for="buyer-name">Your name</label>
         <input id="buyer-name" maxlength="80" autocomplete="name" placeholder="e.g. Ingrid Bauer">
-        <button type="submit">Buy tickets (demo)</button>
+        <button type="submit">Place order (demo)</button>
         <p id="buy-error" role="alert"></p>
       </form>
       <p id="receipt" role="status"></p>
@@ -82,9 +94,9 @@
 <section id="assistant" class="assistant wrap" aria-labelledby="assistant-heading">
   <div class="assistant-head">
     <p class="eyebrow">AI assistant</p>
-    <h2 id="assistant-heading">Ask River Rail</h2>
-    <p>Ask in your own words: "Which train to Munich has no steps?" The assistant can find trains, fill your basket and buy tickets after you confirm.</p>
-    <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below. You confirm any purchase before it happens.</p>
+    <h2 id="assistant-heading">Ask Linden Pharmacy</h2>
+    <p>Ask in your own words: "I have dry eyes. What can you bring to my home?" The assistant can find products, fill your basket and place an order after you confirm.</p>
+    <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below. You confirm any order before it happens.</p>
   </div>
   <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
   <div id="voice-bar" class="voice-bar" aria-label="Voice"></div>
@@ -99,7 +111,7 @@
 </section>
 
 <footer class="foot">
-  <p id="contact" class="wrap">River Rail is a demo for the Open Agentic Web Challenge. All trains and prices are made up, and nothing is charged. Help desk: help@riverrail.example</p>
+  <p id="contact" class="wrap">Linden Pharmacy is a demo for the Open Agentic Web Challenge. All products and prices are made up, nothing is charged, and this is not medical advice. Help desk: help@lindenpharmacy.example</p>
 </footer>
 </body>
 </html>

@@ -81,7 +81,8 @@ footer { color:var(--muted); font-size:.85rem; padding:0 20px 32px; }
     <fieldset>
       <legend>Travel and money</legend>
       <label class="check"><input type="checkbox" id="ep-stepfree"><span><b>I need step-free access</b><small>No stairs or steps to get on.</small></span></label>
-      <div class="field"><label for="ep-budget">Most I want to spend on one ticket (€, optional)</label><input id="ep-budget" type="number" inputmode="numeric" min="0" max="1000" placeholder="e.g. 50"></div>
+      <div class="field"><label for="ep-currency">Show prices in</label><select id="ep-currency"></select></div>
+      <div class="field"><label for="ep-budget">Most I want to spend on one item (<span id="ep-cur-sym">€</span>, optional)</label><input id="ep-budget" type="number" inputmode="numeric" min="0" max="1000" placeholder="e.g. 50"></div>
     </fieldset>
     <fieldset>
       <legend>Language</legend>
@@ -119,17 +120,22 @@ footer { color:var(--muted); font-size:.85rem; padding:0 20px 32px; }
 <footer class="wrap">Easy Pass is a demo for the Open Agentic Web Challenge. Your pass is saved only in this browser (local storage). Delete it any time with "Delete my pass".</footer>
 
 <script type="module">
-import { EasyPassStore, LANGUAGES } from "./easy-pass-store.js";
+import { EasyPassStore, LANGUAGES, CURRENCIES } from "./easy-pass-store.js";
 
 const $ = (id) => document.getElementById(id);
 const DEMO = { name: "Ingrid", largeText: true, highContrast: true, simpleWords: true, stepFree: true, budgetEuros: 50, language: "en" };
 $("ep-language").innerHTML = Object.entries(LANGUAGES).map(([code, label]) => `<option value="${code}">${label}</option>`).join("");
+$("ep-currency").innerHTML = Object.entries(CURRENCIES).map(([code, c]) => `<option value="${code}">${c.label}</option>`).join("");
+const rate = () => CURRENCIES[$("ep-currency").value]?.rate || 1;
+const symbol = () => (CURRENCIES[$("ep-currency").value]?.label.match(/\((.*)\)/) || [, "€"])[1];
+$("ep-currency").addEventListener("change", () => { $("ep-cur-sym").textContent = symbol(); });
 
 function readForm() {
   const budget = $("ep-budget").value.trim();
+  // The budget is typed in the visitor's currency and kept in euros, like the prices.
   return EasyPassStore.clean({
     name: $("ep-name").value, largeText: $("ep-large").checked, highContrast: $("ep-contrast").checked,
-    simpleWords: $("ep-simple").checked, stepFree: $("ep-stepfree").checked, budgetEuros: budget === "" ? null : Number(budget), language: $("ep-language").value,
+    simpleWords: $("ep-simple").checked, stepFree: $("ep-stepfree").checked, budgetEuros: budget === "" ? null : Number(budget) / rate(), language: $("ep-language").value, currency: $("ep-currency").value,
   });
 }
 
@@ -137,7 +143,9 @@ function fill(pass, privateNote) {
   $("ep-name").value = pass?.name || "";
   $("ep-large").checked = !!pass?.largeText; $("ep-contrast").checked = !!pass?.highContrast;
   $("ep-simple").checked = !!pass?.simpleWords; $("ep-stepfree").checked = !!pass?.stepFree;
-  $("ep-budget").value = typeof pass?.budgetEuros === "number" ? pass.budgetEuros : "";
+  $("ep-currency").value = pass?.currency || "EUR";
+  $("ep-cur-sym").textContent = symbol();
+  $("ep-budget").value = typeof pass?.budgetEuros === "number" ? Math.round(pass.budgetEuros * rate()) : "";
   $("ep-language").value = pass?.language || "en";
   $("ep-private").value = privateNote || "";
 }
